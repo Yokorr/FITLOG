@@ -57,6 +57,8 @@ export default function WorkoutDetailScreen({
             size={22}
             color={theme.colors.text}
             accessible={false}
+            importantForAccessibility="no"
+            style={styles.fixed}
           />
           <AppText style={styles.backText}>Retour</AppText>
         </Pressable>
@@ -71,6 +73,8 @@ export default function WorkoutDetailScreen({
                 size={18}
                 color={theme.colors.primary}
                 accessible={false}
+                importantForAccessibility="no"
+                style={styles.fixed}
               />
               <AppText style={styles.categoryText}>
                 {category?.label ?? 'Sport'}
@@ -105,8 +109,10 @@ export default function WorkoutDetailScreen({
                 size={20}
                 color={theme.colors.primary}
                 accessible={false}
+                importantForAccessibility="no"
+                style={styles.fixed}
               />
-              <View>
+              <View style={styles.metricCopy}>
                 <AppText variant="caption">Durée</AppText>
                 <AppText variant="subtitle">{workout.durationMinutes} min</AppText>
               </View>
@@ -118,8 +124,10 @@ export default function WorkoutDetailScreen({
                 size={20}
                 color={theme.colors.primary}
                 accessible={false}
+                importantForAccessibility="no"
+                style={styles.fixed}
               />
-              <View>
+              <View style={styles.metricCopy}>
                 <AppText variant="caption">Date</AppText>
                 <AppText variant="subtitle">{workout.dateLabel}</AppText>
               </View>
@@ -153,6 +161,9 @@ export default function WorkoutDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  fixed: {
+    flexShrink: 0,
+  },
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -199,6 +210,8 @@ const styles = StyleSheet.create({
   categoryPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
+    maxWidth: '100%',
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -206,11 +219,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.selected,
   },
   categoryText: {
+    flexShrink: 1,
     fontSize: 13,
     fontWeight: '700',
     color: theme.colors.primary,
   },
   statusBadge: {
+    flexShrink: 0,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: theme.radii.pill,
@@ -238,12 +253,17 @@ const styles = StyleSheet.create({
   },
   metricBox: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
     backgroundColor: theme.colors.background,
     borderRadius: theme.radii.small,
+  },
+  metricCopy: {
+    flex: 1,
+    minWidth: 0,
   },
   notesSection: {
     gap: theme.spacing.xs,

@@ -102,6 +102,7 @@ export default function CollectionScreen({
         renderItem={({ item }) => (
           <WorkoutCard
             workout={item}
+            showChevron
             onPress={() => onSelectWorkout(item)}
           />
         )}
@@ -193,4 +194,5 @@ const styles = StyleSheet.create({
     borderTopColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
   },
+  
 });

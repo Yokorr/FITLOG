@@ -8,10 +8,20 @@ import { theme } from '../theme/theme';
 export type WorkoutCardProps = {
   workout: Workout;
   onPress: () => void;
+  showChevron?: boolean;
+  titleNumberOfLines?: number;
+  subtitleNumberOfLines?: number;
 };
 
-export default function WorkoutCard({ workout, onPress }: WorkoutCardProps) {
+export default function WorkoutCard({
+  workout,
+  onPress,
+  showChevron = false,
+  titleNumberOfLines = 1,
+  subtitleNumberOfLines = 2,
+}: WorkoutCardProps) {
   const category = sportCategories.find((c) => c.id === workout.categoryId);
+  const subtitle = `${category?.label ?? 'Autre'} • ${workout.durationMinutes} min • ${workout.dateLabel}`;
 
   return (
     <Pressable
@@ -26,15 +36,24 @@ export default function WorkoutCard({ workout, onPress }: WorkoutCardProps) {
           size={24}
           color={theme.colors.primary}
           accessible={false}
+          importantForAccessibility="no"
         />
       </View>
 
       <View style={styles.content}>
-        <AppText variant="subtitle" numberOfLines={1}>
+        <AppText
+          variant="subtitle"
+          numberOfLines={titleNumberOfLines}
+          ellipsizeMode="tail"
+        >
           {workout.title}
         </AppText>
-        <AppText variant="caption">
-          {category?.label ?? 'Autre'} • {workout.durationMinutes} min • {workout.dateLabel}
+        <AppText
+          variant="caption"
+          numberOfLines={subtitleNumberOfLines}
+          ellipsizeMode="tail"
+        >
+          {subtitle}
         </AppText>
       </View>
 
@@ -45,6 +64,7 @@ export default function WorkoutCard({ workout, onPress }: WorkoutCardProps) {
         ]}
       >
         <AppText
+          numberOfLines={1}
           style={[
             styles.badgeText,
             workout.completed ? styles.badgeDoneText : styles.badgePlannedText,
@@ -53,6 +73,17 @@ export default function WorkoutCard({ workout, onPress }: WorkoutCardProps) {
           {workout.completed ? 'Terminée' : 'Planifiée'}
         </AppText>
       </View>
+
+      {showChevron ? (
+        <Ionicons
+          name="chevron-forward"
+          size={20}
+          color={theme.colors.muted}
+          accessible={false}
+          importantForAccessibility="no"
+          style={styles.fixed}
+        />
+      ) : null}
     </Pressable>
   );
 }
@@ -62,7 +93,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: theme.spacing.md,
-    gap: theme.spacing.md,
+    gap: theme.spacing.sm,
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radii.card,
     borderWidth: 1,
@@ -74,6 +105,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 44,
     height: 44,
+    flexShrink: 0,
     borderRadius: theme.radii.small,
     backgroundColor: theme.colors.selected,
     alignItems: 'center',
@@ -81,9 +113,11 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    minWidth: 0,
     gap: theme.spacing.xs,
   },
   badge: {
+    flexShrink: 0,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radii.pill,
@@ -103,5 +137,8 @@ const styles = StyleSheet.create({
   },
   badgePlannedText: {
     color: theme.colors.badgePlannedText,
+  },
+  fixed: {
+    flexShrink: 0,
   },
 });

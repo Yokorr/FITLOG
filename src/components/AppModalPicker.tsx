@@ -1,18 +1,23 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AppButton from './AppButton';
 import AppText from './AppText';
+import type { CategoryOptionProps } from './CategoryPickerItem';
 import { sportCategories } from '../data/categories';
 import type { SportCategory } from '../models/workout';
 import { theme } from '../theme/theme';
+
+export type { CategoryOptionProps };
 
 export type AppModalPickerProps = {
   value: SportCategory | null;
   onChange: (category: SportCategory | null) => void;
   accessibilityLabel: string;
   placeholder?: string;
+  renderOption?: (props: CategoryOptionProps) => ReactNode;
+  numColumns?: 1 | 2 | 3;
 };
 
 export default function AppModalPicker({
@@ -20,6 +25,8 @@ export default function AppModalPicker({
   onChange,
   accessibilityLabel,
   placeholder = 'Choisir un sport',
+  renderOption,
+  numColumns = 1,
 }: AppModalPickerProps) {
   const [visible, setVisible] = useState(false);
 
@@ -55,8 +62,13 @@ export default function AppModalPicker({
           color={value ? theme.colors.primary : theme.colors.muted}
           accessible={false}
           importantForAccessibility="no"
+          style={styles.fixed}
         />
-        <AppText style={[styles.triggerText, !value && styles.placeholder]}>
+        <AppText
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={[styles.triggerText, !value && styles.placeholder]}
+        >
           {displayLabel}
         </AppText>
         <Ionicons
@@ -65,6 +77,7 @@ export default function AppModalPicker({
           color={theme.colors.muted}
           accessible={false}
           importantForAccessibility="no"
+          style={styles.fixed}
         />
       </Pressable>
 
@@ -73,23 +86,37 @@ export default function AppModalPicker({
         animationType="slide"
         onRequestClose={handleCancel}
       >
-        <SafeAreaView style={styles.modalContainer}>
+        <SafeAreaView style={styles.modalContainer} accessibilityViewIsModal>
           <AppText variant="title">Sélectionner un sport</AppText>
           <AppText variant="caption">
             Choisissez une discipline ou annulez pour conserver la sélection actuelle.
           </AppText>
 
           <FlatList<SportCategory>
+            key={`categories-${numColumns}`}
             data={sportCategories}
-            extraData={value}
+            numColumns={numColumns}
+            extraData={value?.id}
             keyExtractor={(item) => item.id}
             style={styles.list}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={
+              numColumns > 1 ? styles.gridContent : styles.listContent
+            }
             renderItem={({ item }) => {
-              const isSelected = item.id === value?.id;
+              const optionProps: CategoryOptionProps = {
+                item,
+                selected: item.id === value?.id,
+                onPress: () => handleSelect(item),
+              };
+
+              if (renderOption) {
+                return <>{renderOption(optionProps)}</>;
+              }
+
+              const isSelected = optionProps.selected;
               return (
                 <Pressable
-                  onPress={() => handleSelect(item)}
+                  onPress={optionProps.onPress}
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
                   accessibilityState={{ selected: isSelected }}
@@ -104,8 +131,15 @@ export default function AppModalPicker({
                     size={22}
                     color={isSelected ? theme.colors.primary : theme.colors.text}
                     accessible={false}
+                    importantForAccessibility="no"
+                    style={styles.fixed}
                   />
-                  <AppText style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
+                  <AppText
+                    style={[
+                      styles.optionLabel,
+                      isSelected && styles.optionLabelSelected,
+                    ]}
+                  >
                     {item.label}
                   </AppText>
                   {isSelected ? (
@@ -114,6 +148,8 @@ export default function AppModalPicker({
                       size={22}
                       color={theme.colors.primary}
                       accessible={false}
+                      importantForAccessibility="no"
+                      style={styles.fixed}
                     />
                   ) : null}
                 </Pressable>
@@ -142,6 +178,9 @@ export default function AppModalPicker({
 }
 
 const styles = StyleSheet.create({
+  fixed: {
+    flexShrink: 0,
+  },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -155,6 +194,7 @@ const styles = StyleSheet.create({
   },
   triggerText: {
     flex: 1,
+    minWidth: 0,
     color: theme.colors.text,
   },
   placeholder: {
@@ -175,11 +215,15 @@ const styles = StyleSheet.create({
   listContent: {
     gap: theme.spacing.sm,
   },
+  gridContent: {
+    paddingBottom: theme.spacing.sm,
+  },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 56,
     paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     gap: theme.spacing.md,
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radii.small,
@@ -192,6 +236,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     flex: 1,
+    minWidth: 0,
     fontWeight: '500',
   },
   optionLabelSelected: {

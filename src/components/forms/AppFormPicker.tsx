@@ -1,7 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useFormikContext } from 'formik';
 import AppModalPicker from '../AppModalPicker';
 import AppText from '../AppText';
+import CategoryPickerItem from '../CategoryPickerItem';
 import ErrorMessage from './ErrorMessage';
 import { sportCategories } from '../../data/categories';
 import { theme } from '../../theme/theme';
@@ -17,6 +18,9 @@ export default function AppFormPicker({
   label,
   accessibilityLabel,
 }: AppFormPickerProps) {
+  const { width } = useWindowDimensions();
+  const numColumns: 2 | 3 = width < 600 ? 2 : 3;
+
   const { values, errors, touched, setFieldValue, setFieldTouched } =
     useFormikContext<Record<string, unknown>>();
 
@@ -32,6 +36,8 @@ export default function AppFormPicker({
       <AppModalPicker
         value={selectedCategory}
         accessibilityLabel={accessibilityLabel}
+        numColumns={numColumns}
+        renderOption={(optionProps) => <CategoryPickerItem {...optionProps} />}
         onChange={(item) => {
           void setFieldValue(name, item?.id ?? '');
           void setFieldTouched(name, true);
